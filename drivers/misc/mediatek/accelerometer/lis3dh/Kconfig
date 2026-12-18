@@ -1,0 +1,6 @@
+config MTK_LIS3DH
+	bool "LIS3DH accelerometer for the MediaTek sensor framework"
+	depends on CUSTOM_KERNEL_ACCELEROMETER
+	default n
+	help
+	  ST LIS3DH accelerometer (Acer Iconia Tab 10 A3-A40).
