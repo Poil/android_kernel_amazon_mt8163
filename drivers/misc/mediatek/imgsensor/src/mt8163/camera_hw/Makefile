@@ -15,6 +15,10 @@ MTK_PLATFORM := $(strip $(MTK_PLATFORM))
 ARCH_MTK_PROJECT := $(subst _l318,,$(ARCH_MTK_PROJECT))
 # strip
 ARCH_MTK_PROJECT := $(strip $(ARCH_MTK_PROJECT))
+# board override of the power sequence
+ifneq ($(strip $(subst ",,$(CONFIG_MTK_CAMERA_HW_PROJECT))),)
+ARCH_MTK_PROJECT := $(strip $(subst ",,$(CONFIG_MTK_CAMERA_HW_PROJECT)))
+endif
 
 ifeq ($(wildcard $(MTK_CUSTOM_PATH)/imgsensor/src/$(MTK_PLATFORM)/camera_hw/camera_project/$(ARCH_MTK_PROJECT)),)
 obj-y				+= kd_camera_hw.o
