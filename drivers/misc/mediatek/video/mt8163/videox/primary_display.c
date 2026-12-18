@@ -4578,9 +4578,16 @@ int primary_display_free_fb_buf(void)
 		vunmap((void*)pgc->framebuffer_va);
 		pgc->framebuffer_va = 0;
 
-		va_start = (unsigned long)__va(pgc->framebuffer_pa);
-		va_end = (unsigned long)__va(pgc->framebuffer_pa + (unsigned long)vramsize);
-		free_reserved_area((void *)va_start, (void *)va_end, 0, "fbmem");
+		/* Acer LK carves the boot logo framebuffer out of the kernel's
+		 * memory map: only give it back when it is in the linear map. */
+		if (pfn_valid(__phys_to_pfn(pgc->framebuffer_pa))) {
+			va_start = (unsigned long)__va(pgc->framebuffer_pa);
+			va_end = (unsigned long)__va(pgc->framebuffer_pa + (unsigned long)vramsize);
+			free_reserved_area((void *)va_start, (void *)va_end, 0, "fbmem");
+		} else {
+			DISPMSG("framebuffer 0x%lx not in linear map, not freed\n",
+				pgc->framebuffer_pa);
+		}
 		//free_fb_mem(pgc->framebuffer_pa, pgc->framebuffer_pa + (unsigned long)vramsize);
 		DISPMSG("reserve_framebuffer_free framebuffer_mva = 0x%lx, size 0x%x\n", pgc->framebuffer_pa, vramsize);
 		pgc->framebuffer_pa = 0;
