@@ -58,6 +58,15 @@ bool mtk_leds_scale_enable = true;
 #ifdef CONFIG_BACKLIGHT_SUPPORT_LP8557
 static unsigned int last_level1 = 102;
 static struct i2c_client *g_client;
+/* No LP8557 client bound (DT mismatch, probe failure): do not touch I2C. */
+static inline int lp8557_rd(struct i2c_client *c, u8 reg)
+{
+	return c ? i2c_smbus_read_byte_data(c, reg) : -ENODEV;
+}
+static inline int lp8557_wr(struct i2c_client *c, u8 reg, u8 val)
+{
+	return c ? i2c_smbus_write_byte_data(c, reg, val) : -ENODEV;
+}
 static int I2C_SET_FOR_BACKLIGHT  = 149;
 #endif
 /****************************************************************************
@@ -227,7 +236,7 @@ static void mt65xx_led_set(struct led_classdev *led_cdev,
 	int retval;
 	struct device_node *node = NULL;
 	struct i2c_client *client = g_client;
-	value = i2c_smbus_read_byte_data(g_client, 0x10);
+	value = lp8557_rd(g_client, 0x10);
 	LEDS_DRV_DEBUG("LEDS:mt65xx_led_set:0x10 = %d\n", value);
 
 	node = of_find_compatible_node(NULL, NULL,
@@ -264,14 +273,14 @@ static void mt65xx_led_set(struct led_classdev *led_cdev,
 	if (strcmp(led_data->cust.name, "lcd-backlight") == 0) {
 		if (level == 0) {
 			LEDS_DRV_DEBUG("LEDS:mt65xx_led_set:close the power\n");
-			i2c_smbus_write_byte_data(client, 0x00, 0);
+			lp8557_wr(client, 0x00, 0);
 			gpio_direction_output(I2C_SET_FOR_BACKLIGHT, 0);
 		}
 		if (!last_level1 && level) {
 			LEDS_DRV_DEBUG("LEDS:mt65xx_led_set:open the power\n");
 			gpio_direction_output(I2C_SET_FOR_BACKLIGHT, 1);
 			mdelay(100);
-			i2c_smbus_write_byte_data(client, 0x10, 4);
+			lp8557_wr(client, 0x10, 4);
 			flag = TRUE;
 		}
 		last_level1 = level;
@@ -282,9 +291,9 @@ static void mt65xx_led_set(struct led_classdev *led_cdev,
 #ifdef CONFIG_BACKLIGHT_SUPPORT_LP8557
 	if (strcmp(led_data->cust.name, "lcd-backlight") == 0) {
 		if (flag) {
-			i2c_smbus_write_byte_data(client, 0x14, 0xdf);
-			i2c_smbus_write_byte_data(client, 0x04, 0xff);
-			i2c_smbus_write_byte_data(client, 0x00, 1);
+			lp8557_wr(client, 0x14, 0xdf);
+			lp8557_wr(client, 0x04, 0xff);
+			lp8557_wr(client, 0x00, 1);
 		}
 	}
 #endif
@@ -314,7 +323,7 @@ int mt65xx_leds_brightness_set(enum mt65xx_led_type type,
 	struct device_node *node = NULL;
 	struct i2c_client *client = g_client;
 
-	value = i2c_smbus_read_byte_data(g_client, 0x10);
+	value = lp8557_rd(g_client, 0x10);
 	LEDS_DRV_DEBUG("LEDS:mt65xx_led_set:0x10 = %d\n", value);
 
 	node = of_find_compatible_node(NULL, NULL,
@@ -343,14 +352,14 @@ int mt65xx_leds_brightness_set(enum mt65xx_led_type type,
 	if (strcmp(cust_led_list[type].name, "lcd-backlight") == 0) {
 		if (level == 0) {
 
-			i2c_smbus_write_byte_data(client, 0x00, 0);
+			lp8557_wr(client, 0x00, 0);
 			gpio_direction_output(I2C_SET_FOR_BACKLIGHT, 0);
 		}
 		if (!last_level1 && level) {
 
 			gpio_direction_output(I2C_SET_FOR_BACKLIGHT, 1);
 			mdelay(100);
-			i2c_smbus_write_byte_data(client, 0x10, 4);
+			lp8557_wr(client, 0x10, 4);
 			flag = TRUE;
 		}
 		last_level1 = level;
@@ -362,9 +371,9 @@ int mt65xx_leds_brightness_set(enum mt65xx_led_type type,
 #ifdef CONFIG_BACKLIGHT_SUPPORT_LP8557
 	if (strcmp(cust_led_list[type].name, "lcd-backlight") == 0) {
 		if (flag) {
-			i2c_smbus_write_byte_data(client, 0x14, 0xdf);
-			i2c_smbus_write_byte_data(client, 0x04, 0xff);
-			i2c_smbus_write_byte_data(client, 0x00, 1);
+			lp8557_wr(client, 0x14, 0xdf);
+			lp8557_wr(client, 0x04, 0xff);
+			lp8557_wr(client, 0x00, 1);
 		}
 	}
 #endif
@@ -622,6 +631,7 @@ static struct i2c_board_info leds_board_info __initdata = {
 static const struct of_device_id lp855x_id[] = {
 	{.compatible = "mediatek,8173led_i2c"},
 	{.compatible = "ti,lp8557_led"},
+	{.compatible = "ti,lp8557-led"},	/* Acer A3-A40 DT */
 	{},
 };
 MODULE_DEVICE_TABLE(OF, lp855x_id);
