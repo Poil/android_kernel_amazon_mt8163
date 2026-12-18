@@ -976,6 +976,9 @@ static long do_tz_client_ioctl(struct file *file, unsigned int cmd,
 	case MTEE_CMD_SHM_REG:
 		return tz_client_reg_sharedmem(file, arg);
 
+	case MTEE_CMD_SHM_REG_WITH_TAG:	/* tag ignored */
+		return tz_client_reg_sharedmem(file, arg);
+
 	case MTEE_CMD_SHM_UNREG:
 		return tz_client_unreg_sharedmem(file, arg);
 

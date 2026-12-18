@@ -23,6 +23,10 @@
 		_IOWR(MTEE_IOC_MAGIC,  4, struct kree_tee_service_cmd_param)
 #define MTEE_CMD_SHM_UNREG \
 		_IOWR(MTEE_IOC_MAGIC,  5, struct kree_tee_service_cmd_param)
+/* Acer A3-A40 libtz_uree: register shared memory with a tag (48-byte param,
+ * first 32 bytes laid out as struct kree_sharedmemory_cmd_param). */
+#define MTEE_CMD_SHM_REG_WITH_TAG \
+		_IOWR(MTEE_IOC_MAGIC,  6, struct kree_tee_service_cmd_param)
 
 
 #define DEV_IOC_MAXNR       (10)
