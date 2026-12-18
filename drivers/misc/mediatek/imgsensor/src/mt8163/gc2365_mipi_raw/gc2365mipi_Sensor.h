@@ -18,7 +18,9 @@
 #else
 //#define IMAGE_H_MIRROR 
 //#define IMAGE_V_MIRROR 
-#define IMAGE_HV_MIRROR 
+/* A3-A40: the front module is mounted so that no mirror gives the right way up */
+//#define IMAGE_HV_MIRROR
+#define IMAGE_NO_MIRROR
 #endif
 
 #ifdef IMAGE_NO_MIRROR
