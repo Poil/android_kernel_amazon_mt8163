@@ -1167,6 +1167,16 @@ static inline int default_protocol_dgram(int protocol)
 	return (protocol == IPPROTO_IP || protocol == IPPROTO_UDP);
 }
 
+static int selinux_legacy_netlink;
+static int __init selinux_legacy_netlink_setup(char *str)
+{
+	selinux_legacy_netlink = simple_strtoul(str, NULL, 0) ? 1 : 0;
+	pr_info("SELinux: legacy netlink socket classes %s\n",
+		selinux_legacy_netlink ? "enabled" : "disabled");
+	return 1;
+}
+__setup("selinux_legacy_netlink=", selinux_legacy_netlink_setup);
+
 static inline u16 socket_type_to_security_class(int family, int type, int protocol)
 {
 	switch (family) {
@@ -1199,6 +1209,13 @@ static inline u16 socket_type_to_security_class(int family, int type, int protoc
 		}
 		break;
 	case PF_NETLINK:
+		/* Debug aid: pre-4.2 policies (e.g. stock Android 6) only know
+		 * netlink_route_socket and the generic netlink_socket class. */
+		if (selinux_legacy_netlink && protocol != NETLINK_ROUTE &&
+		    protocol != NETLINK_SELINUX && protocol != NETLINK_AUDIT &&
+		    protocol != NETLINK_KOBJECT_UEVENT && protocol != NETLINK_SOCK_DIAG &&
+		    protocol != NETLINK_NFLOG && protocol != NETLINK_XFRM)
+			return SECCLASS_NETLINK_SOCKET;
 		switch (protocol) {
 		case NETLINK_ROUTE:
 			return SECCLASS_NETLINK_ROUTE_SOCKET;
