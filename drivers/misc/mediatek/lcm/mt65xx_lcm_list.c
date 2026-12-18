@@ -927,6 +927,10 @@ LCM_DRIVER *lcm_driver_list[] = {
 	&nt35521_wxga_dsi_vdo_douglas_lcm_drv,
 #endif
 
+#if defined(NT71397_WUXGA_DSI_VDO_NT65902)
+	&nt71397_wuxga_dsi_vdo_nt65902_lcm_drv,
+#endif
+
 #if defined(HX8379C_DSI_WVGA_VDO_abe123)
 	&hx8379c_wvga_dsi_vdo_lcm_drv,
 #endif

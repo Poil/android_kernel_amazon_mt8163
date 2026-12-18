@@ -234,6 +234,7 @@ extern LCM_DRIVER r69429_wqxga_dsi_vdo_lcm_drv;
 extern LCM_DRIVER nt35521_wxga_dsi_vdo_hh060ia_lcm_drv;
 extern LCM_DRIVER nt35521_wxga_dsi_vdo_abf123_lcm_drv;
 extern LCM_DRIVER nt35521_wxga_dsi_vdo_douglas_lcm_drv;
+extern LCM_DRIVER nt71397_wuxga_dsi_vdo_nt65902_lcm_drv;
 extern LCM_DRIVER nt35521_wxga_dsi_vdo_giza_lcm_drv;
 extern LCM_DRIVER hx8379c_wvga_dsi_vdo_lcm_drv;
 
