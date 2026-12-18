@@ -27,6 +27,12 @@ config TOUCHSCREEN_88PM860X
 	  To compile this driver as a module, choose M here: the
 	  module will be called 88pm860x-ts.
 
+config TOUCHSCREEN_ELAN_A3A40
+	tristate "Elan eKTH3260 touchscreen (Acer A3-A40)"
+	depends on I2C && OF
+	help
+	  Minimal driver for the Elan eKTH3260 of the Acer Iconia Tab 10 A3-A40.
+
 config TOUCHSCREEN_ADS7846
 	tristate "ADS7846/TSC2046/AD7873 and AD(S)7843 based touchscreens"
 	depends on SPI_MASTER
