@@ -196,6 +196,10 @@ static int __init devinfo_parse_dt(unsigned long node, const char *uname, int de
 	tags = (struct devinfo_tag *) of_get_flat_dt_prop(node, "atag,devinfo", NULL);
 	if (tags) {
 		size = tags->data_size;
+		if (size > DEVINFO_MAX_SIZE) {
+			pr_err("tag_devinfo_data size %u > %d, clamped\n", size, DEVINFO_MAX_SIZE);
+			size = DEVINFO_MAX_SIZE;
+		}
 		for (i = 0; i < size; i++)
 			g_devinfo_data[i] = tags->data[i];
 		/* print chip id for debugging purpose */

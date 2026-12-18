@@ -16,7 +16,7 @@
 
 #ifdef CONFIG_OF
 /*device information data*/
-#define DEVINFO_MAX_SIZE 41
+#define DEVINFO_MAX_SIZE 50 /* Acer A3-A40 LK passes 50 words (Amazon LK: 41) */
 struct devinfo_tag {
 	u32 size;
 	u32 tag;
