@@ -25,7 +25,11 @@
 
 static struct i2c_client *new_client;
 static struct switch_dev bq24297_reg09;
-static const struct i2c_device_id bq24297_i2c_id[] = { {"bq24297", 0}, {} };
+static const struct i2c_device_id bq24297_i2c_id[] = {
+	{"bq24297", 0},
+	{"bq24296", 0},	/* Acer A3-A40 DT */
+	{}
+};
 
 bool chargin_hw_init_done = false;
 static int bq24297_driver_probe(struct i2c_client *client, const struct i2c_device_id *id);
@@ -34,6 +38,7 @@ static unsigned int part_num = 0xF;
 #ifdef CONFIG_OF
 static const struct of_device_id bq24297_id[] = {
 		{ .compatible = "ti,bq24297" },
+		{ .compatible = "ti,bq24296" },	/* Acer A3-A40 */
 		{},
 };
 
