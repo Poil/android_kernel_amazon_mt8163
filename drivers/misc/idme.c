@@ -126,6 +126,10 @@ unsigned int idme_get_board_type(void)
 	else
 		pr_err("of_find_node_by_path failed\n");
 
+	if (!board_id)
+
+		return 0; /* no Amazon IDME node */
+
 	strlcpy(board_type, board_id, sizeof(board_type));
 	if (unlikely(kstrtouint(board_type, 16, &rs)))
 		pr_err("idme_get_board_type kstrtouint failed!\v");
@@ -214,6 +218,8 @@ unsigned int idme_get_board_rev(void)
 	else
 		pr_err("of_find_node_by_path failed\n");
 
+	if (!board_id)
+		return 0; /* no Amazon IDME node */
 	strlcpy(board_rev, (board_id + 7), sizeof(board_rev));
 
 	if (unlikely(kstrtouint(board_rev, 16, &rs)))
@@ -236,6 +242,10 @@ unsigned int idme_get_battery_info(int index, size_t length)
 		product_id2 = (const char *)of_get_property(ap, "value", NULL);
 	else
 		pr_err("of_find_node_by_path failed\n");
+
+	if (!product_id2)
+
+		return 0; /* no Amazon IDME node */
 
 	strlcpy(battery_info, product_id2 + 31 - index, length+1);
 	if (unlikely(kstrtouint(battery_info, 16, &rs)))
@@ -316,6 +326,9 @@ u64 idme_get_dev_flags_value(void)
         pr_err("of_find_node_by_path failed\n");
     }
 
+
+    if (!devflags)
+	return 0; /* no Amazon IDME (e.g. Acer A3-A40 LK) */
 
     res = kstrtoull(devflags, 16, &ret);
     if (res)
