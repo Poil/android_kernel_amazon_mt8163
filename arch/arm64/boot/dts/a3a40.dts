@@ -2228,7 +2228,7 @@
         compatible = "mediatek,lis3dh";
         i2c_num = <0x2>;
         i2c_addr = <0x19 0x0 0x0 0x0>;
-        direction = <0x5>;
+        direction = <0x4>;
         power_id = <0xFFFF>;
         power_vol = <0x0>;
         firlen = <0x10>;
