@@ -2244,6 +2244,16 @@ static void createWirelessDevice(void)
 	/* <1.4> wowlan support */
 #ifdef CONFIG_PM
 	prWiphy->wowlan = &wlan_wowlan_support;
+	/* Android never configures WoWLAN. Without a config, cfg80211
+	 * disconnects at every system suspend (wiphy_suspend), and after
+	 * resume the firmware returns empty scans until Wi-Fi is toggled.
+	 * Stay connected and wake on any event; wiphy_unregister frees it.
+	 */
+	if (!prWiphy->wowlan_config) {
+		prWiphy->wowlan_config = kzalloc(sizeof(*prWiphy->wowlan_config), GFP_KERNEL);
+		if (prWiphy->wowlan_config)
+			prWiphy->wowlan_config->any = true;
+	}
 #endif
 #ifdef CONFIG_CFG80211_WEXT
 	 /* <1.5> Use wireless extension to replace IOCTL */
