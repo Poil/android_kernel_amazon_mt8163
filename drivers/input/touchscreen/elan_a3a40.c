@@ -43,9 +43,9 @@
  * Android rotates them with the display (stock: landscape, SurfaceOrientation 1).
  * Validated: raw x (0..2048) is the short axis, inverted; raw y the long axis.
  */
-static bool swap_xy;
+static bool swap_xy = true;
 module_param(swap_xy, bool, 0444);
-static bool invert_x = true;
+static bool invert_x;
 module_param(invert_x, bool, 0444);
 static bool invert_y;
 module_param(invert_y, bool, 0444);

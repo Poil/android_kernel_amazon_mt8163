@@ -4141,6 +4141,8 @@ void BAT_thread(void)
 #ifdef CONFIG_MTK_BATTERY_CVR_SUPPORT
 #if defined(CONFIG_MTK_JEITA_STANDARD_SUPPORT)
 		gFG_CV_Battery_Voltage = batt_cust_data.jeita_temp_pos_10_to_pos_45_cv_voltage;
+		if (gFG_CV_Battery_Voltage == 0)
+			gFG_CV_Battery_Voltage = 4200000;
 #else
 		gFG_CV_Battery_Voltage = 4200000;
 #endif

@@ -337,6 +337,18 @@ static BATTERY_VOLTAGE_ENUM select_jeita_cv(void)
 			cv_voltage = BATTERY_VOLT_04_200000_V;
 	}
 
+	/*
+	 * No jeita_*_cv_voltage in the device tree: the value is 0 and the
+	 * charger IC clamps it to its 3.5 V floor, so a flat battery reads as
+	 * full and never charges. Fall back to the non-JEITA default.
+	 */
+	if (cv_voltage == 0) {
+		if (batt_cust_data.high_battery_voltage_support)
+			cv_voltage = BATTERY_VOLT_04_350000_V;
+		else
+			cv_voltage = BATTERY_VOLT_04_200000_V;
+	}
+
 	if (g_custom_charging_cv != -1)
 		cv_voltage = g_custom_charging_cv;
 
