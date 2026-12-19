@@ -62,3 +62,16 @@ static int __init proc_cmdline_init(void)
 	return 0;
 }
 fs_initcall(proc_cmdline_init);
+
+/*
+ * Drivers that run after fs_initcall may still append to
+ * saved_command_line (MTK off-mode charging adds androidboot.mode=charger).
+ * Take the copy userspace reads again once every initcall has run.
+ */
+static int __init proc_cmdline_refresh(void)
+{
+	strlcpy(new_command_line, saved_command_line, sizeof(new_command_line));
+	patch_safetynet_flags(new_command_line);
+	return 0;
+}
+late_initcall_sync(proc_cmdline_refresh);

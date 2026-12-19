@@ -21,6 +21,9 @@
 #endif
 #include <linux/atomic.h>
 #include <mt-plat/mt_boot_common.h>
+#include <linux/init.h>
+#include <linux/slab.h>
+#include <linux/string.h>
 
 
 enum {
@@ -277,6 +280,39 @@ static int __init boot_common_init(void)
 		 atomic_read(&g_boot_status));
 	return 0;
 }
+
+#ifdef CONFIG_MTK_KERNEL_POWER_OFF_CHARGING
+/*
+ * Off-mode charging: LK boots the kernel with boot mode 8/9 but does not
+ * put androidboot.mode=charger on the command line. The battery meter
+ * probe appends it, but /proc/cmdline was copied before that, so Android
+ * booted normally while the USB gadget stayed in its KPOC (MTP only)
+ * setup. Append it here if it is still missing; fs/proc/cmdline.c takes
+ * its copy for userspace again at late_initcall_sync.
+ */
+static int __init boot_common_kpoc_cmdline(void)
+{
+	static const char opt[] = " androidboot.mode=charger";
+	unsigned int mode = get_boot_mode();
+	char *s;
+
+	pr_notice("boot_mode = %u\n", mode);
+	if (mode != KERNEL_POWER_OFF_CHARGING_BOOT &&
+	    mode != LOW_POWER_OFF_CHARGING_BOOT)
+		return 0;
+	if (strstr(saved_command_line, "androidboot.mode="))
+		return 0;
+	s = kzalloc(strlen(saved_command_line) + sizeof(opt), GFP_KERNEL);
+	if (!s)
+		return -ENOMEM;
+	strcpy(s, saved_command_line);
+	strcat(s, opt);
+	saved_command_line = s;
+	pr_notice("off-mode charging, appended%s\n", opt);
+	return 0;
+}
+late_initcall(boot_common_kpoc_cmdline);
+#endif
 
 core_initcall(boot_common_core);
 module_init(boot_common_init);
