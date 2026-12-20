@@ -4162,6 +4162,13 @@ VOID aisFsmRunEventJoinTimeout(IN P_ADAPTER_T prAdapter, ULONG ulParam)
 	default:
 		/* release channel */
 		aisFsmReleaseCh(prAdapter);
+		/* The join channel time is over in any state. Right after a
+		 * connection, wpa_supplicant sends ANQP queries on another
+		 * channel, so the timer can fire during remain-on-channel.
+		 * Without this the flag stays FALSE, NORMAL_TR pends every
+		 * scan forever and cfg80211 answers -EBUSY to all scans.
+		 */
+		prAisFsmInfo->fgIsInfraChannelFinished = TRUE;
 		break;
 
 	}
