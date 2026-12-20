@@ -1472,6 +1472,28 @@ int mtk_cfg80211_remain_on_channel(struct wiphy *wiphy,
 		DBGLOG(REQ, TRACE, "--> %s()\n", __func__);
 #endif
 
+		/* While connected, the firmware never grants another channel: the
+		 * request is aborted ungranted and the firmware is left in a state
+		 * where every later scan sweeps for ~9 s without passing beacons
+		 * up. Nothing shows until the next disconnection, after which Wi-Fi
+		 * never finds a network again until it is toggled. wpa_supplicant
+		 * asks for this right after connecting, to send ANQP queries to an
+		 * AP on another channel. Refuse it: the ANQP query fails instead.
+		 */
+		{
+			P_BSS_INFO_T prAisBssInfo =
+				&prGlueInfo->prAdapter->rWifiVar.arBssInfo[NETWORK_TYPE_AIS_INDEX];
+			UINT_8 ucChannel = nicFreq2ChannelNum(chan->center_freq * 1000);
+
+			if (prAisBssInfo->eConnectionState == PARAM_MEDIA_STATE_CONNECTED &&
+			    ucChannel != prAisBssInfo->ucPrimaryChannel) {
+				DBGLOG(REQ, WARN, "refuse remain on channel %u while connected on %u\n",
+				       ucChannel, prAisBssInfo->ucPrimaryChannel);
+				i4Rslt = -EBUSY;
+				break;
+			}
+		}
+
 		*cookie = prGlueInfo->u8Cookie++;
 
 		prMsgChnlReq = cnmMemAlloc(prGlueInfo->prAdapter, RAM_TYPE_MSG, sizeof(MSG_REMAIN_ON_CHANNEL_T));
